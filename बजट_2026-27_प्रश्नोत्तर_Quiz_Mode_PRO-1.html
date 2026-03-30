@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>बजट 2026-27 प्रश्नोत्तर (Quize Mode)</title>
+
+<style>
+body{font-family:Arial;background:#f3f3f3;margin:0;display:flex;justify-content:center}
+
+.quiz-box{width:92%;max-width:520px;background:white;margin-top:20px;border-radius:12px;
+box-shadow:0 5px 20px rgba(0,0,0,0.1);overflow:hidden}
+
+.header{background:#1e3a8a;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center}
+.title{font-size:18px;font-weight:bold}
+
+.timer-ring{width:46px;height:46px;border-radius:50%;padding:4px;
+background:conic-gradient(#00e0ff 0deg,#e6e6e6 0deg);
+display:flex;align-items:center;justify-content:center}
+
+.timer-inner{width:100%;height:100%;border-radius:50%;background:white;color:#1e3a8a;
+display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+
+.menu-btn{font-size:20px;cursor:pointer}
+
+.menu{display:none;background:#fff;padding:15px;border-top:1px solid #ddd}
+.menu-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.menu-grid div{background:#eee;padding:8px;text-align:center;border-radius:6px;font-size:12px;cursor:pointer}
+
+.content{padding:20px;min-height:420px;position:relative}
+.question{font-size:18px;margin-bottom:20px}
+
+.option{display:block;padding:12px;border:2px solid #ddd;border-radius:10px;margin-bottom:12px;cursor:pointer}
+.correct{background:#fff3a6;border-color:#f1c40f}
+.wrong{background:#ffb3b3;border-color:#e74c3c}
+
+.nav{position:absolute;bottom:15px;left:0;right:0;display:flex;justify-content:space-between;padding:0 20px}
+
+button{border:none;color:white;padding:10px 16px;border-radius:8px}
+.prev{background:#555}
+.next{background:#ff4da6}
+.join{background:#1da1f2}
+
+.result{text-align:center;padding:40px 20px}
+.score-circle{width:120px;height:120px;border-radius:50%;margin:auto;margin-bottom:20px;
+display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;color:#333}
+
+.good{color:green}
+.bad{color:red}
+
+.result-buttons{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:20px}
+.retry{background:#f39c12;width:200px}
+.share{background:#27ae60;width:200px}
+.join2{background:#1da1f2;width:200px}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+
+<div class="header">
+<div class="title">राजस्थान बजट 2026-27</div>
+
+<div style="display:flex;gap:10px;align-items:center">
+
+<div class="timer-ring" id="timerRing">
+<div class="timer-inner" id="timer">45</div>
+</div>
+
+<div class="menu-btn" onclick="toggleMenu()">☰</div>
+
+</div>
+</div>
+
+<div class="menu" id="menu">
+<div class="menu-grid" id="menuGrid"></div>
+<button class="next" onclick="submitQuiz()">Submit Test</button>
+</div>
+
+<div class="content">
+
+<div class="question" id="question"></div>
+<div id="options"></div>
+
+<div class="nav">
+<button class="prev" onclick="prevQ()">Previous</button>
+<button class="join" onclick="window.open('https://t.me/Notes_Hab')">Join TG</button>
+<button class="next" onclick="nextQ()">Next</button>
+</div>
+
+</div>
+</div>
+
+<script>
+
+let questions = [["राजस्थान बजट 2026-27 के तीन संकल्पों में कौन सा शामिल नहीं है?", ["आर्थिक समृद्धि", "सेवा और सुशासन", "सबका साथ सबका विकास", "औद्योगिक विकास एवं पूर्ण रोजगार"], 3], ["मिशन आत्मनिर्भर विकसित राजस्थान 2047 के कितने स्तंभ हैं?", ["5", "7", "10", "12"], 2], ["2047 तक राजस्थान की अर्थव्यवस्था कितने ट्रिलियन डॉलर करने का लक्ष्य है?", ["2.5", "3.5", "4.3", "5"], 2], ["अटल प्रगति पथ निर्माण हेतु कितनी राशि का प्रावधान है?", ["200 करोड़", "500 करोड़", "1000 करोड़", "1800 करोड़"], 1], ["2047 तक सड़क दुर्घटनाओं में कितने प्रतिशत कमी का लक्ष्य है?", ["50%", "75%", "90%", "100%"], 2], ["मुख्यमंत्री जल जीवन मिशन (शहरी) हेतु कितनी राशि खर्च होगी?", ["1000 करोड़", "2500 करोड़", "5000 करोड़", "10000 करोड़"], 2], ["अमृत 2.0 के तहत कितने पेयजल कनेक्शन देने का लक्ष्य है?", ["1 लाख", "2 लाख", "3 लाख", "5 लाख"], 2], ["सूरजपुरा-चाकसू ट्रांसमिशन लाइन लागत?", ["450 करोड़", "500 करोड़", "650 करोड़", "800 करोड़"], 2], ["Centre of Excellence for Water Management कहाँ बनेगा?", ["जोधपुर", "अजमेर", "जयपुर", "उदयपुर"], 2], ["Bureau of Water Use Efficiency कहाँ स्थापित होगा?", ["HCM RIPA", "सचिवालय", "जल भवन", "उपरोक्त सभी"], 3], ["शेखावाटी क्षेत्र हेतु यमुना जल परियोजना राशि?", ["10000 करोड़", "20000 करोड़", "32000 करोड़", "50000 करोड़"], 2], ["33 केवी के कितने GSS स्थापित होंगे?", ["6", "13", "110", "150"], 2], ["बीकानेर-जैसलमेर सौर पार्क क्षमता?", ["2000 MW", "3500 MW", "4830 MW", "6000 MW"], 2], ["अजमेर विद्युत ग्रिड किस तकनीक से चलेगा?", ["IOT", "AI", "Blockchain", "5G"], 1], ["कितने नए CNG स्टेशन स्थापित होंगे?", ["25", "40", "50", "60"], 3], ["पंचगौरव योजना हेतु राशि?", ["50 करोड़", "100 करोड़", "150 करोड़", "200 करोड़"], 2], ["RAJ-SETU का पूरा नाम?", ["Rajasthan State Emerging Technology Unit", "Rajasthan Structured Enabler for Transformative Urban and Infrastructure Financing", "Rajasthan Social Empowerment and Training Unit", "Rajasthan Sustainable Energy and Trade Union"], 1], ["Plug and Play Facility कहाँ उपलब्ध होगी?", ["केवल जयपुर", "केवल जोधपुर", "समस्त संभाग मुख्यालय", "प्रत्येक जिला मुख्यालय"], 2], ["माटी कला कलाकारों को कितने Electric Wheels?", ["1000", "2500", "5000", "10000"], 2], ["ODOP Policy Margin Money बजट?", ["5 करोड़", "10 करोड़", "15 करोड़", "25 करोड़"], 2], ["जोधपुर-पाली-मारवाड़ औद्योगिक क्षेत्र भूमि?", ["1000 ha", "2500 ha", "3600 ha", "5000 ha"], 2], ["मुख्यमंत्री युवा स्वरोजगार योजना ऋण सीमा?", ["2 लाख", "5 लाख", "10 लाख", "15 लाख"], 2], ["NTA की तर्ज पर कौन सी एजेंसी बनेगी?", ["RSTA", "REEB", "RPSC-2", "RTSA"], 0], ["रानी लक्ष्मी बाई केंद्र कितने कॉलेजों में?", ["50", "100", "150", "200"], 2], ["DREAM प्रोग्राम का उद्देश्य?", ["निःशुल्क भोजन", "खेल प्रतिभा", "डिजिटल मेंटरिंग और रोजगार कौशल", "विदेश पढ़ाई सहायता"], 2]];
+let answers = new Array(questions.length).fill(null);
+
+let current=0;
+let time=45;
+let timer;
+
+function toggleMenu(){
+let m=document.getElementById("menu");
+m.style.display = m.style.display=="block" ? "none" : "block";
+}
+
+function loadMenu(){
+let grid="";
+answers.forEach((a,i)=>{
+let color = a===null ? "#eee" : "#b6f5c2";
+grid += `<div onclick="jumpQ(${i})" style="background:${color}">Q${i+1}</div>`
+})
+document.getElementById("menuGrid").innerHTML=grid;
+}
+
+function jumpQ(i){current=i;loadQuestion();toggleMenu();}
+
+function startTimer(){
+clearInterval(timer);
+time=45;
+
+timer=setInterval(()=>{
+time--;
+
+let deg=(time/45)*360;
+document.getElementById("timerRing").style.background="conic-gradient(#00e0ff "+deg+"deg,#e6e6e6 "+deg+"deg)";
+
+document.getElementById("timer").innerHTML=time;
+
+if(time<=0){clearInterval(timer);nextQ();}
+
+},1000);
+}
+
+function loadQuestion(){
+startTimer();
+
+let q=questions[current];
+document.getElementById("question").innerHTML="Q"+(current+1)+". "+q[0];
+
+let html="";
+
+q[1].forEach((opt,i)=>{
+
+let cls="";
+let tick="";
+
+if(answers[current]!==null){
+if(i==questions[current][2]){cls="correct";tick="✔"}
+if(i==answers[current] && answers[current]!=questions[current][2]){cls="wrong";tick="✖"}
+}
+
+html+=`<div class="option ${cls}" onclick="selectOpt(${i})">${opt} <span style="float:right">${tick}</span></div>`
+})
+
+document.getElementById("options").innerHTML=html;
+
+loadMenu();
+}
+
+function selectOpt(i){
+if(answers[current]!==null) return;
+answers[current]=i;
+loadQuestion();
+}
+
+function nextQ(){
+if(current<questions.length-1){current++;loadQuestion();}
+else submitQuiz();
+}
+
+function prevQ(){
+if(current>0){current--;loadQuestion();}
+}
+
+function submitQuiz(){
+
+let correct=0;
+let wrong=0;
+
+answers.forEach((a,i)=>{
+if(a===null) return;
+if(a==questions[i][2]) correct++;
+else wrong++;
+})
+
+let percent=Math.round((correct/questions.length)*100);
+
+document.querySelector(".content").innerHTML=`
+<div class="result">
+
+<div class="score-circle" style="background:conic-gradient(#4caf50 ${percent*3.6}deg,#eee ${percent*3.6}deg)">
+${percent}%
+</div>
+
+<p class="good">✔ Correct : ${correct}</p>
+<p class="bad">✖ Wrong : ${wrong}</p>
+<p>Total Questions : ${questions.length}</p>
+
+<div class="result-buttons">
+
+<button class="retry" onclick="location.reload()">Retry Quiz</button>
+
+<button class="share"
+onclick="navigator.share ? navigator.share({title:'Quiz',text:'Try this quiz',url:location.href}) : alert('Share this quiz')">
+Share Quiz
+</button>
+
+<button class="join2" onclick="window.open('https://t.me/Notes_Hab')">
+Join @Notes_Hab
+</button>
+
+</div>
+
+</div>
+`;
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
